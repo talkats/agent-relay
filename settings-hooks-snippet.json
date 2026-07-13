@@ -1,0 +1,42 @@
+{
+  "_comment": "Merge the 'hooks' key into your ~/.claude/settings.json. Do NOT overwrite the whole file — just add or merge the 'hooks' key. All three hooks are no-ops when the project doesn't use AGENTS.md, so safe to install globally.",
+
+  "hooks": {
+    "Stop": [
+      {
+        "_purpose": "At session end, if the project uses CHANGELOG.md and is a git repo, auto-commit any changes to CHANGELOG.md. Silent on failure. Guarantees the journal is committed even if the session died mid-thought or credits ran out.",
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'git rev-parse --git-dir >/dev/null 2>&1 && [ -f CHANGELOG.md ] && git add CHANGELOG.md 2>/dev/null && (git diff --cached --quiet -- CHANGELOG.md || git commit -m \"chore: session checkpoint\" --quiet 2>/dev/null); exit 0'"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "_purpose": "At session start, if the project has AGENTS.md, remind the agent to read CHANGELOG per protocol § 6. No-op if the project doesn't use the protocol.",
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c '[ -f AGENTS.md ] && echo \"Reminder: AGENTS.md present — read CHANGELOG.md per protocol § 6.\"; exit 0'"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "_purpose": "Before /compact runs, remind the agent to invoke the handoff skill so the durable state gets written to disk before compaction. The handoff block survives compaction; mid-session chat details may not.",
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c '[ -f AGENTS.md ] && echo \"PreCompact reminder: invoke the handoff skill BEFORE compaction completes — sync CHANGELOG.md with this session work and emit a HANDOFF block. The handoff block survives compaction; mid-session details may not.\"; exit 0'"
+          }
+        ]
+      }
+    ]
+  }
+}

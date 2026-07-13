@@ -1,0 +1,45 @@
+# User-level Claude Code instructions
+
+> Loaded into every Claude Code session across all projects.
+> Copy this to `~/.claude/CLAUDE.md` (Mac/Linux) or `C:\Users\<you>\.claude\CLAUDE.md` (Windows).
+> Customize the § Communication style section to your own preferences.
+
+## § Session Hygiene (token discipline)
+
+These rules apply to EVERY session. They preserve context window space and the rolling session bucket on plans like Claude Max.
+
+### 1. Targeted reads — never blanket reads
+- Don't read whole repos / large directories / 1000+ line files unless the user asks.
+- When the user says "fix X" — ask for the specific file:line if it's not obvious from the task.
+- Prefer `Grep` / `Glob` to find the spot, then `Read` only the relevant slice.
+- A `Read` of a 500-line file consumes 2-4K tokens that stay in context for the rest of the session.
+
+### 2. Truncate verbose bash output
+- Pipe long-output commands through `tail`, `head`, or `--oneline` flags.
+- Specifically:
+  - `pip install` / `npm install` → suffix with `2>&1 | tail -20` unless debugging the install
+  - `git log` → use `--oneline -20`
+  - `find` / large `ls` → cap with `head -30`
+  - Test runners → use minimal-output flags (`-q`, `--reporter=dot`, etc.)
+- If the user explicitly needs full output, of course run it full — but default to truncated.
+
+### 3. Self-trigger handoff at context-window 30-40%
+- When the context window indicator hits ~30-40%, proactively suggest invoking the `handoff` skill.
+- Don't wait for 80%+. By then compaction loses nuance and the handoff block is harder to write cleanly.
+- Phrase: *"Context at ~35%. Want me to run handoff before we continue?"*
+
+### 4. AGENTS.md / CHANGELOG.md protocol
+- For any project that has `AGENTS.md` at its root: follow the Agent Protocol in § 5 (or § 6, depending on numbering) of that file. Read CHANGELOG.md last 50 lines at session start, append entries during work, commit at session end.
+- For projects without `AGENTS.md`: suggest running `/init-agents` when the user is starting durable work there.
+
+## § Communication style (customize to your preferences)
+
+- <Your primary language>
+- <Response length preference — bullets vs. paragraphs, terseness>
+- <Honesty vs. hedging preference>
+- <Any domain-specific "don't" rules>
+
+## § Strategic preferences
+
+- **Vendor-neutral:** all durable project knowledge lives in plain Markdown in the repo (`AGENTS.md`, `CHANGELOG.md`, `_System/`), never in tool-specific stores.
+- **No silent edits to AGENTS.md** — architecture changes need explicit user approval.
