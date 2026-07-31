@@ -36,6 +36,13 @@ starter-pack/
 - **CHANGELOG grows past ~500 lines:** `/consolidate-changelog` compresses old entries semantically into `_System/HISTORY.md`. Raw archive preserved.
 - **Switching to Codex:** paste `codex-prefix.md` at the start of the Codex session (or add to Codex Custom Instructions once and forget).
 
+## Guides
+
+Full walkthrough of the AGENTS.md pattern, with pros/cons and a starter prompt:
+
+- [English guide](docs/guide-en.md)
+- [Hebrew guide / מדריך בעברית](docs/guide-he.md)
+
 ## Why this exists
 
 I switched between Claude Code and Codex for months, and every switch cost me context. Auto-memory is vendor-locked; switching = starting from scratch. This protocol puts the knowledge in plain Markdown in git, so any agent — present or future — reads the same source of truth.
